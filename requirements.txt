@@ -4,6 +4,7 @@ torch
 torchvision
 streamlit
 pandas
+numpy
 pillow
 requests
 python-dotenv
