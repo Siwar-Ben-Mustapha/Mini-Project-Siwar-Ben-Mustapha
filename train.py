@@ -187,7 +187,8 @@ def fit(name, images, labels, train_ids, val_ids, a, seed, log=True):
     torch.manual_seed(seed); random.seed(seed); np.random.seed(seed)
     train_loader, val_loader = make_loaders(images, labels, train_ids, val_ids, a.size, a.strength, a.batch)
     model = build_model(name, dropout=a.dropout).to(DEVICE)
-    opt = make_optimizer(model, name, a.lr, a.mult, a.wd)
+    mult = a.mult_r18 if name == "resnet18" else a.mult             # each architecture has its own best value
+    opt = make_optimizer(model, name, a.lr, mult, a.wd)
     total = a.epochs * len(train_loader)
     warm = len(train_loader)                                            # 1 epoch of warm-up, then cosine decay
     sched = torch.optim.lr_scheduler.LambdaLR(opt, lambda s: (s + 1) / warm if s < warm else 0.5 * (1 + math.cos(math.pi * (s - warm) / (total - warm))))
@@ -211,6 +212,7 @@ def args_parser():
     p.add_argument("--batch", type=int, default=BATCH_SIZE)
     p.add_argument("--lr", type=float, default=LEARNING_RATE)
     p.add_argument("--mult", type=float, default=BACKBONE_LR_MULT)
+    p.add_argument("--mult-r18", type=float, default=0.2, help="backbone lr multiplier for resnet18 (0.2: 75.4%, 0.5: 73.4% in CV)")
     p.add_argument("--wd", type=float, default=0.05)
     p.add_argument("--size", type=int, default=IMAGE_SIZE)
     p.add_argument("--dropout", type=float, default=0.3)
